@@ -266,9 +266,47 @@
     }
 
     function generateSampleData() {
-        const startDate = new Date(); startDate.setDate(startDate.getDate() - 30);
-        trades.push({ date: new Date(startDate), assetName: 'AAPL', assetType: 'stock', direction: 'LONG', entry: 175, exit: 180, quantity: 10, pnl: 50, returnPct: 2.85, notes: 'Buen setup' });
-        trades.push({ date: new Date(), assetName: 'BTC', assetType: 'crypto', direction: 'LONG', entry: 60000, exit: 59000, quantity: 0.1, pnl: -100, returnPct: -1.66, notes: 'Stop loss hit' });
+        const assetsList = [
+            { name: "AAPL", type: "stock", price: 175 },
+            { name: "TSLA", type: "stock", price: 245 },
+            { name: "NVDA", type: "stock", price: 890 },
+            { name: "BTC", type: "crypto", price: 62500 },
+            { name: "ETH", type: "crypto", price: 3450 }
+        ];
+        const notesList = ["Ruptura de resistencia", "FOMO", "Stop loss ajustado", "Noticia macro", "Scalping", "HODL", "Rebote", "Tendencia alcista"];
+        
+        let currentDate = new Date();
+        currentDate.setDate(currentDate.getDate() - 120);
+
+        for (let i = 0; i < 115; i++) {
+            currentDate.setHours(currentDate.getHours() + (Math.random() * 24 + 6));
+            const assetPick = assetsList[Math.floor(Math.random() * assetsList.length)];
+            const isLong = Math.random() > 0.3;
+            const isWinner = Math.random() > 0.45;
+            
+            let percentReturn = (Math.random() * 8) + 0.5;
+            if (!isWinner) percentReturn = -((Math.random() * 5) + 0.5);
+            
+            const entryPrice = assetPick.price * (1 + (Math.random() - 0.5) * 0.1);
+            const exitPrice = entryPrice * (1 + percentReturn / 100);
+            
+            let quantity = assetPick.type === "crypto" ? (Math.random() * 0.5 + 0.01) : (Math.random() * 20 + 2);
+            let pnl = (exitPrice - entryPrice) * quantity;
+            if(!isLong) { pnl = -pnl; percentReturn = -percentReturn; }
+            
+            trades.push({
+                date: new Date(currentDate),
+                assetName: assetPick.name,
+                assetType: assetPick.type,
+                direction: isLong ? "LONG" : "SHORT",
+                entry: entryPrice,
+                exit: exitPrice,
+                quantity: quantity,
+                pnl: pnl,
+                returnPct: percentReturn,
+                notes: notesList[Math.floor(Math.random() * notesList.length)]
+            });
+        }
         saveToLocalStorage();
     }
 
